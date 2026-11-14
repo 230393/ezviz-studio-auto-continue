@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.log
+EZVIZ_V4_diagnostics.txt
+EZVIZ_Auto_Continue_V4_state.json
+# never commit camera screenshots or personal files
+*.png
+!docs/*.png
+*.jpg
+*.mp4
