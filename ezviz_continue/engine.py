@@ -25,9 +25,10 @@ class Env:
     def sleep(self, s): time.sleep(s)
 
 class Engine:
-    POLL = 1.0
-    CONFIRM_POLLS = 2          # popup must be seen on 2 polls (~1s) before acting
-    VERIFY_TIMEOUT = 3.5
+    POLL = 0.5
+    CONFIRM_POLLS = 3          # long-time popup: seen on 3 polls (~1.5s) before acting
+    PROMPT_CONFIRM_POLLS = 1   # '5 minutes' prompt has a countdown on its button: act at once
+    VERIFY_TIMEOUT = 2.5
     COOLDOWN = 8.0
     MAX_CONSEC_FAIL_BACKOFF = 30.0
 
@@ -150,11 +151,27 @@ class Engine:
                 else:
                     self.seen += 1
                     wait = self.COOLDOWN * (1 + min(self.consec_fail, 6)) if self.consec_fail else self.COOLDOWN
-                    if self.seen >= self.CONFIRM_POLLS and time.time() - self.last_action >= wait:
+                    need = self.PROMPT_CONFIRM_POLLS if p.kind == "prompt" else self.CONFIRM_POLLS
+                    if self.seen >= need and time.time() - self.last_action >= wait:
                         self.last_action = time.time(); self.seen = 0
                         self.handle(p, (cap[1], cap[2]))
             except Exception:
                 log.exception("monitor loop error"); self.say("Internal error - see log.")
             self.env.sleep(self.POLL)
+
+    def run_in_thread(self):
+        """Entry for the worker thread: UI Automation needs COM initialised per thread."""
+        ctx = None
+        try:
+            import uiautomation as auto
+            ctx = auto.UIAutomationInitializerInThread(); ctx.__enter__()
+        except Exception:
+            ctx = None
+        try:
+            self.run()
+        finally:
+            if ctx:
+                try: ctx.__exit__(None, None, None)
+                except Exception: pass
 
     def stop(self): self.running = False

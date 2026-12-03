@@ -18,6 +18,43 @@ def make_popup(seed):
 
 POPUPS = [make_popup(i) for i in (1, 2, 3)]
 
+def make_prompt(seed):
+    """Synthetic 'Prompt Information - viewed the video for 5 minutes' dialog (light, 'Continue 4')."""
+    rng = np.random.default_rng(seed)
+    img = cv2.GaussianBlur(rng.integers(20, 235, (500, 900, 3), dtype=np.uint8), (0, 0), 3)
+    img[100:300, 200:630] = 255                                   # white dialog 430x200
+    img[250:300, 200:630] = 238                                   # grey footer
+    x, y = 337, 255                                               # Continue box (89x34)
+    img[y:y + 34, x:x + 89] = 252
+    cv2.rectangle(img, (x, y), (x + 88, y + 33), (219, 219, 219), 1)
+    cv2.putText(img, "Continue 4", (x + 7, y + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (60, 60, 60), 1)
+    cv2.rectangle(img, (x + 97, y), (x + 97 + 179, y + 33), (244, 166, 42), -1)   # blue 180x34
+    cv2.putText(img, "Activate Video VIP", (x + 112, y + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
+    return img
+
+def test_prompt_dialog_first_popup_detected():
+    for seed in (4, 5):
+        im = make_prompt(seed)
+        p = find_popup(im)
+        assert p is not None and p.kind == "prompt" and p.score > 0.95
+        assert p.continue_rect == (337, 255, 89, 34) and p.continue_center == (337 + 44, 255 + 17)
+        assert p.continue_center[0] < p.vip_rect[0]
+        im2 = im.copy(); im2[90:310, 190:640] = im[0:220, 0:450]          # cover dialog with video
+        assert find_popup(im2) is None
+
+def test_colour_blend_helpers():
+    from ezviz_continue.ui_logic import blend, lighten, darken
+    assert blend("#000000", "#ffffff", 0.5) == "#808080" and blend("#102030", "#102030", 0.7) == "#102030"
+    assert lighten("#3b82f6") > "#3b82f6" and darken("#3b82f6") < "#3b82f6"
+
+def test_ui_status_classification():
+    from ezviz_continue.ui_logic import classify
+    assert classify("OK via physical-input: popup gone, stream live (900 px changed).")[0] == "ok"
+    assert classify("FAILED: no method made EZVIZ accept Continue.")[0] == "bad"
+    assert classify("Popup found. Trying: UIA-invoke")[0] == "busy"
+    assert classify("Popup gone via x but stream looks FROZEN (0 px). Check EZVIZ!")[0] == "warn"
+    assert classify("Monitoring - no popup.")[0] == "ok"
+
 def no_popup(img):
     out = img.copy(); out[150:340, 250:700] = img[0:190, 250:700]   # cover dialog with other video content
     return out

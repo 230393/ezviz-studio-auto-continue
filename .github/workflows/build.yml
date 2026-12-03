@@ -13,7 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
       - run: pip install -r requirements.txt
-      - run: pyinstaller --noconfirm --onefile --noconsole --name EZVIZ_Auto_Continue_V4 --collect-all uiautomation --hidden-import comtypes.stream ezviz_auto_continue.py
+      - name: Build exe
+        run: |
+          pyinstaller --noconfirm --onefile --noconsole --icon assets/icon.ico --add-data "assets/icon.ico;." --add-data "assets/icon.png;." --name EZVIZ_Auto_Continue_V4 --collect-all uiautomation --hidden-import comtypes.stream ezviz_auto_continue.py
       - uses: actions/upload-artifact@v4
         with:
           name: EZVIZ_Auto_Continue_V4

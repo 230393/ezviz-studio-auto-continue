@@ -1,7 +1,10 @@
 # EZVIZ Auto Continue
 
 Automatically accepts the **"Streaming media has been playing for a long time. Do you want to continue?"**
-popup in the **EZVIZ Studio Windows app**, so your live camera view keeps running.
+popups in the **EZVIZ Studio Windows app**, so your live camera view keeps running. It handles both:
+
+- the dark *"Streaming media has been playing for a long time. Do you want to continue?"* popup, and
+- the light *"Prompt Information - You've viewed the video for 5 minutes"* dialog (button shows a countdown, e.g. "Continue 4").
 
 > Unofficial community tool. Not affiliated with or endorsed by EZVIZ. It only clicks the **Continue**
 > button; it does not unlock, bypass or activate any paid feature (it never touches "Activate Video VIP").
